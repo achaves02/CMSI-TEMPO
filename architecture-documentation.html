@@ -1,0 +1,1400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TEMPO - Architecture & Technical Specifications</title>
+  <style>
+    @media print {
+      @page {
+        margin: 0.75in;
+        size: letter;
+      }
+      body {
+        margin: 0;
+        padding: 0;
+      }
+      .page-break {
+        page-break-before: always;
+      }
+      a {
+        color: #2563eb;
+        text-decoration: none;
+      }
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      line-height: 1.6;
+      color: #1f2937;
+      background: #ffffff;
+      max-width: 8.5in;
+      margin: 0 auto;
+      padding: 0.5in;
+    }
+
+    h1 {
+      color: #1e40af;
+      font-size: 28px;
+      margin-bottom: 8px;
+      border-bottom: 3px solid #2563eb;
+      padding-bottom: 12px;
+    }
+
+    h2 {
+      color: #1e40af;
+      font-size: 22px;
+      margin-top: 32px;
+      margin-bottom: 16px;
+      border-bottom: 2px solid #93c5fd;
+      padding-bottom: 8px;
+    }
+
+    h3 {
+      color: #1e40af;
+      font-size: 18px;
+      margin-top: 24px;
+      margin-bottom: 12px;
+    }
+
+    h4 {
+      color: #374151;
+      font-size: 16px;
+      margin-top: 16px;
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+
+    p {
+      margin-bottom: 12px;
+      text-align: justify;
+    }
+
+    ul, ol {
+      margin-left: 24px;
+      margin-bottom: 12px;
+    }
+
+    li {
+      margin-bottom: 6px;
+    }
+
+    code {
+      background: #f3f4f6;
+      padding: 2px 6px;
+      border-radius: 3px;
+      font-family: 'Courier New', monospace;
+      font-size: 13px;
+      color: #dc2626;
+    }
+
+    pre {
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-left: 4px solid #2563eb;
+      padding: 16px;
+      margin-bottom: 16px;
+      overflow-x: auto;
+      border-radius: 4px;
+      font-family: 'Courier New', monospace;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .diagram {
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      padding: 16px;
+      margin: 16px 0;
+      border-radius: 4px;
+      font-family: 'Courier New', monospace;
+      font-size: 11px;
+      line-height: 1.4;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 16px 0;
+      font-size: 14px;
+    }
+
+    th, td {
+      border: 1px solid #e5e7eb;
+      padding: 10px;
+      text-align: left;
+    }
+
+    th {
+      background: #f3f4f6;
+      font-weight: 600;
+      color: #1e40af;
+    }
+
+    .header-section {
+      text-align: center;
+      margin-bottom: 32px;
+      padding: 24px;
+      background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
+      color: white;
+      border-radius: 8px;
+    }
+
+    .header-section h1 {
+      color: white;
+      border-bottom: none;
+      margin-bottom: 8px;
+      font-size: 32px;
+    }
+
+    .header-section p {
+      font-size: 14px;
+      opacity: 0.9;
+      margin-bottom: 0;
+    }
+
+    .metadata {
+      background: #f9fafb;
+      padding: 16px;
+      border-radius: 4px;
+      margin-bottom: 24px;
+      font-size: 14px;
+    }
+
+    .metadata strong {
+      color: #1e40af;
+    }
+
+    .section-box {
+      background: #f9fafb;
+      border-left: 4px solid #2563eb;
+      padding: 16px;
+      margin: 16px 0;
+      border-radius: 4px;
+    }
+
+    .warning-box {
+      background: #fef3c7;
+      border-left: 4px solid #f59e0b;
+      padding: 16px;
+      margin: 16px 0;
+      border-radius: 4px;
+    }
+
+    .info-box {
+      background: #dbeafe;
+      border-left: 4px solid #2563eb;
+      padding: 16px;
+      margin: 16px 0;
+      border-radius: 4px;
+    }
+
+    strong {
+      color: #1e40af;
+      font-weight: 600;
+    }
+
+    .toc {
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      padding: 20px;
+      margin: 24px 0;
+      border-radius: 4px;
+    }
+
+    .toc h2 {
+      margin-top: 0;
+      font-size: 20px;
+    }
+
+    .toc ul {
+      list-style: none;
+      margin-left: 0;
+    }
+
+    .toc li {
+      margin-bottom: 8px;
+    }
+
+    .toc a {
+      color: #2563eb;
+      text-decoration: none;
+    }
+
+    .toc a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+
+<div class="header-section">
+  <h1>TEMPO</h1>
+  <p>Day-to-Day companion - Architecture & Technical Specifications Document</p>
+</div>
+
+<div class="metadata">
+  <strong>Document Version:</strong> 1.0<br>
+  <strong>Date:</strong> March 16, 2026<br>
+  <strong>Status:</strong> Prototype Architecture<br>
+  <strong>Platform:</strong> Mobile Web Application (React SPA)
+</div>
+
+<div class="toc">
+  <h2>Table of Contents</h2>
+  <ul>
+    <li><a href="#overview">1. Architecture Overview</a></li>
+    <li><a href="#data-flow">2. Data Flow and Communication Patterns</a></li>
+    <li><a href="#context-awareness">3. Processing Pipeline for Context Awareness</a></li>
+    <li><a href="#security">4. Security and Privacy Considerations</a></li>
+    <li><a href="#hardware">5. Hardware Specifications</a></li>
+    <li><a href="#software">6. Software Dependencies</a></li>
+    <li><a href="#api">7. API Requirements</a></li>
+    <li><a href="#storage">8. Data Storage</a></li>
+    <li><a href="#network">9. Network Connectivity</a></li>
+    <li><a href="#power">10. Power Consumption</a></li>
+    <li><a href="#environment">11. Physical Environment</a></li>
+    <li><a href="#installation">12. Installation Requirements</a></li>
+  </ul>
+</div>
+
+<div class="page-break"></div>
+
+<h2 id="overview">1. Architecture Overview</h2>
+
+<p>TEMPO (Day-to-Day companion) follows a <strong>Single Page Application (SPA)</strong> architecture built on React with intelligent time calculation and context-aware scheduling capabilities.</p>
+
+<h3>System Component Diagram</h3>
+
+<div class="diagram">
+┌─────────────────────────────────────────────────────────────┐
+│                      USER INTERFACE LAYER                    │
+├─────────────────────────────────────────────────────────────┤
+│  Login Screen  →  Welcome  →  Routine Setup  →  Event Setup │
+│       ↓              ↓             ↓               ↓         │
+│  Timeline View  ←  Traffic Alert  ←  Morning Reminder       │
+└─────────────────────────────────────────────────────────────┘
+                            ↓
+┌─────────────────────────────────────────────────────────────┐
+│                    ROUTING LAYER                             │
+│  React Router v7 (Data Mode Pattern)                         │
+│  - Declarative route definitions                             │
+│  - Client-side navigation                                    │
+│  - Programmatic navigation via useNavigate()                 │
+└─────────────────────────────────────────────────────────────┘
+                            ↓
+┌─────────────────────────────────────────────────────────────┐
+│                   STATE MANAGEMENT LAYER                     │
+│  ┌─────────────────────────────────────────────────────┐   │
+│  │  React Context API (RoutineContext)                  │   │
+│  │  - Global state provider wrapping entire app        │   │
+│  │  - Manages user routine preferences                 │   │
+│  │  - Shares data across all components                │   │
+│  └─────────────────────────────────────────────────────┘   │
+│                                                              │
+│  ┌─────────────────────────────────────────────────────┐   │
+│  │  Local Component State (useState hooks)             │   │
+│  │  - Form inputs and UI state                         │   │
+│  │  - Temporary interaction states                     │   │
+│  └─────────────────────────────────────────────────────┘   │
+└─────────────────────────────────────────────────────────────┘
+                            ↓
+┌─────────────────────────────────────────────────────────────┐
+│                    BUSINESS LOGIC LAYER                      │
+│  ┌─────────────────────────────────────────────────────┐   │
+│  │  Time Calculation Engine                            │   │
+│  │  - Backward calculation from event time             │   │
+│  │  - Dynamic wake-up time computation                 │   │
+│  │  - Traffic adjustment algorithms                    │   │
+│  └─────────────────────────────────────────────────────┘   │
+│                                                              │
+│  ┌─────────────────────────────────────────────────────┐   │
+│  │  Routine Analysis Engine (Assumption: AI-powered)   │   │
+│  │  - Parses morning routine descriptions              │   │
+│  │  - Determines activity order                        │   │
+│  │  - Optimizes schedule recommendations               │   │
+│  └─────────────────────────────────────────────────────┘   │
+└─────────────────────────────────────────────────────────────┘
+                            ↓
+┌─────────────────────────────────────────────────────────────┐
+│                   DATA PERSISTENCE LAYER                     │
+│  ┌─────────────────────────────────────────────────────┐   │
+│  │  Browser LocalStorage                                │   │
+│  │  - Routine adjustment preferences                   │   │
+│  │  - Session data                                     │   │
+│  └─────────────────────────────────────────────────────┘   │
+│                                                              │
+│  ┌─────────────────────────────────────────────────────┐   │
+│  │  In-Memory State (Assumption: Future Database)      │   │
+│  │  - User preferences                                  │   │
+│  │  - Calendar events                                   │   │
+│  │  - Notification settings                             │   │
+│  └─────────────────────────────────────────────────────┘   │
+└─────────────────────────────────────────────────────────────┘
+                            ↓
+┌─────────────────────────────────────────────────────────────┐
+│                   EXTERNAL SERVICES LAYER                    │
+│         (Assumption: Future Integration Points)              │
+│  ┌────────────────┐  ┌────────────────┐  ┌──────────────┐  │
+│  │ Authentication │  │ Calendar API   │  │ Maps/Traffic │  │
+│  │ - Google OAuth │  │ - Google Cal   │  │ - Real-time  │  │
+│  │ - Apple OAuth  │  │ - Apple Cal    │  │   traffic    │  │
+│  │ - Email/Pass   │  │ - iCal format  │  │ - Route calc │  │
+│  └────────────────┘  └────────────────┘  └──────────────┘  │
+└─────────────────────────────────────────────────────────────┘
+</div>
+
+<h3>Component Relationships</h3>
+
+<h4>Core Components:</h4>
+
+<ol>
+  <li><strong>App.tsx</strong> (Entry Point)
+    <ul>
+      <li>Initializes RouterProvider</li>
+      <li>Wraps application with RoutineProvider</li>
+    </ul>
+  </li>
+  
+  <li><strong>routes.tsx</strong> (Navigation Hub)
+    <ul>
+      <li>Defines all application routes</li>
+      <li>Maps paths to component screens</li>
+    </ul>
+  </li>
+  
+  <li><strong>RoutineContext.tsx</strong> (State Manager)
+    <ul>
+      <li>Provides global state accessible to all components</li>
+      <li>Manages routine data structure</li>
+    </ul>
+  </li>
+  
+  <li><strong>Screen Components</strong> (7 total)
+    <ul>
+      <li>Login.tsx</li>
+      <li>WelcomeScreen.tsx</li>
+      <li>RoutineSetup.tsx</li>
+      <li>CalendarEvent.tsx</li>
+      <li>MorningTimeline.tsx</li>
+      <li>TrafficNotification.tsx</li>
+      <li>MorningReminder.tsx</li>
+    </ul>
+  </li>
+</ol>
+
+<h4>Routine Data Structure:</h4>
+
+<pre>
+interface RoutineData {
+  hasBreakfast: boolean,
+  breakfastDuration: string, // minutes
+  readyHours: string,
+  readyMinutes: string,
+  morningRoutine: string
+}
+</pre>
+
+<div class="page-break"></div>
+
+<h2 id="data-flow">2. Data Flow and Communication Patterns</h2>
+
+<h3>2.1 User Onboarding Flow</h3>
+
+<div class="diagram">
+Login Screen
+    ↓ (Mock authentication)
+Welcome Screen
+    ↓ (Reset context data)
+Routine Setup
+    ↓ (Save to context)
+Calendar Event
+    ↓ (Navigate with context)
+Morning Timeline
+</div>
+
+<h3>2.2 State Management Pattern</h3>
+
+<p><strong>Context Provider Pattern:</strong></p>
+
+<div class="diagram">
+RoutineProvider (Root)
+    ├── Login (read: none, write: none)
+    ├── WelcomeScreen (read: none, write: reset)
+    ├── RoutineSetup (read: initial values, write: form data)
+    ├── CalendarEvent (read: routine data, write: none)
+    ├── MorningTimeline (read: routine data, write: none)
+    ├── TrafficNotification (read: routine data, write: localStorage)
+    └── MorningReminder (read: routine data, write: none)
+</div>
+
+<h3>2.3 Data Flow Sequences</h3>
+
+<h4>Setup Flow:</h4>
+<div class="section-box">
+User Input → Local State (useState) → Form Validation → Context Update (setRoutineData) → Navigation → Timeline Calculation
+</div>
+
+<h4>Timeline Calculation Flow:</h4>
+<div class="section-box">
+Event Time (9:00 AM) → Subtract 5 min (arrive early) → Subtract 60 min (travel time) → Subtract routine duration (getting ready) → Subtract breakfast duration → Calculate wake-up time → Generate timeline items
+</div>
+
+<h4>Traffic Adjustment Flow:</h4>
+<div class="section-box">
+TrafficNotification (user choice) → localStorage.setItem('routineAdjustment') → Navigate to Timeline → useEffect reads localStorage → Timeline recalculates with adjustments
+</div>
+
+<h3>2.4 Component Communication</h3>
+
+<ul>
+  <li><strong>Parent-Child:</strong> Props (minimal use, mostly for UI components)</li>
+  <li><strong>Global State:</strong> Context API (primary pattern)</li>
+  <li><strong>Temporary Storage:</strong> Browser LocalStorage (traffic adjustments)</li>
+  <li><strong>Navigation State:</strong> React Router useNavigate() for programmatic navigation</li>
+</ul>
+
+<div class="page-break"></div>
+
+<h2 id="context-awareness">3. Processing Pipeline for Context Awareness</h2>
+
+<h3>3.1 Intelligent Time Calculation Algorithm</h3>
+
+<p>The app uses a <strong>backward calculation strategy</strong> to ensure users are never late:</p>
+
+<pre>
+// Constants (assumptions for demo)
+const EVENT_TIME = 9:00 AM (540 minutes from midnight)
+const ARRIVE_EARLY = 5 minutes
+const TRAVEL_TIME = 60 minutes (assumption)
+
+// User inputs
+const readyMinutesTotal = (readyHours * 60) + readyMinutes
+const breakfastMinutes = hasBreakfast ? breakfastDuration : 0
+
+// Calculations (working backward)
+arriveTime = EVENT_TIME - ARRIVE_EARLY = 8:55 AM
+leaveTime = arriveTime - TRAVEL_TIME = 7:55 AM
+readyStartTime = leaveTime - readyMinutesTotal
+breakfastStartTime = readyStartTime - breakfastMinutes
+wakeUpTime = breakfastStartTime
+sleepReminderTime = wakeUpTime - (8 * 60) // 8 hours before
+</pre>
+
+<h3>3.2 Routine Analysis Engine</h3>
+
+<div class="info-box">
+  <strong>Current Implementation:</strong>
+  <ul>
+    <li>Simple text parsing to determine breakfast/shower order</li>
+    <li>Checks if "breakfast" appears before "shower" in user description</li>
+  </ul>
+</div>
+
+<div class="warning-box">
+  <strong>Assumption: Future AI Integration</strong>
+  <ul>
+    <li>Natural Language Processing (NLP) via external AI service</li>
+    <li>Activity duration extraction from free-form text</li>
+    <li>Habit pattern recognition</li>
+    <li>Personalized recommendations based on historical data</li>
+  </ul>
+</div>
+
+<h3>3.3 Traffic Adjustment Logic</h3>
+
+<p>Three intelligent adjustment strategies:</p>
+
+<table>
+  <tr>
+    <th>Strategy</th>
+    <th>Description</th>
+    <th>Time Savings</th>
+  </tr>
+  <tr>
+    <td><strong>Quick Breakfast</strong></td>
+    <td>Reduce breakfast from normal duration to 15 minutes, leave 15 min early</td>
+    <td>Variable + 15 min</td>
+  </tr>
+  <tr>
+    <td><strong>Skip Breakfast</strong></td>
+    <td>Eliminate breakfast time, leave 15 min early</td>
+    <td>Full breakfast + 15 min</td>
+  </tr>
+  <tr>
+    <td><strong>Coffee Shop</strong></td>
+    <td>Skip home breakfast, leave 20 min early, allocate 5 min coffee stop</td>
+    <td>Breakfast - 5 min + 20 min</td>
+  </tr>
+</table>
+
+<div class="page-break"></div>
+
+<h2 id="security">4. Security and Privacy Considerations</h2>
+
+<h3>4.1 Current Implementation</h3>
+
+<div class="section-box">
+  <h4>Authentication (Mock - Presentation Only):</h4>
+  <ul>
+    <li>No real authentication implemented</li>
+    <li>All login methods navigate directly to app</li>
+    <li>No password validation or storage</li>
+  </ul>
+
+  <h4>Data Storage:</h4>
+  <ul>
+    <li>Context API: In-memory only (cleared on page refresh)</li>
+    <li>LocalStorage: Minimal use (only traffic adjustment preference)</li>
+    <li>No sensitive data persisted</li>
+  </ul>
+
+  <h4>Privacy:</h4>
+  <ul>
+    <li>No external data transmission</li>
+    <li>No analytics tracking</li>
+    <li>No user data collection</li>
+    <li>All processing happens client-side</li>
+  </ul>
+</div>
+
+<h3>4.2 Production Security Requirements (Assumptions)</h3>
+
+<h4>Authentication & Authorization:</h4>
+<ul>
+  <li><strong>OAuth 2.0</strong> for Google/Apple sign-in</li>
+  <li><strong>JWT tokens</strong> for session management</li>
+  <li><strong>Bcrypt hashing</strong> for email/password authentication</li>
+  <li><strong>HTTPS only</strong> connections</li>
+  <li><strong>Token rotation</strong> every 24 hours</li>
+  <li><strong>Multi-factor authentication</strong> option</li>
+</ul>
+
+<h4>Data Protection:</h4>
+<ul>
+  <li><strong>Encryption at rest:</strong> AES-256 for database storage</li>
+  <li><strong>Encryption in transit:</strong> TLS 1.3 minimum</li>
+  <li><strong>End-to-end encryption</strong> for sensitive routine descriptions</li>
+  <li><strong>Data anonymization</strong> for analytics</li>
+  <li><strong>GDPR compliance:</strong> Right to deletion, data portability</li>
+</ul>
+
+<h4>Privacy Measures:</h4>
+<ul>
+  <li><strong>Zero-knowledge architecture</strong> where possible</li>
+  <li><strong>Local-first processing:</strong> AI analysis on-device when feasible</li>
+  <li><strong>Minimal data retention:</strong> 90-day rolling window</li>
+  <li><strong>No third-party data sharing</strong> without explicit consent</li>
+  <li><strong>Calendar access:</strong> Read-only with scoped permissions</li>
+</ul>
+
+<h4>Security Headers:</h4>
+<pre>
+Content-Security-Policy: default-src 'self'
+X-Frame-Options: DENY
+X-Content-Type-Options: nosniff
+Strict-Transport-Security: max-age=31536000
+</pre>
+
+<div class="page-break"></div>
+
+<h2 id="hardware">5. Hardware Specifications and Constraints</h2>
+
+<h3>5.1 Minimum Requirements</h3>
+
+<table>
+  <tr>
+    <th>Component</th>
+    <th>Specification</th>
+  </tr>
+  <tr>
+    <td>Device</td>
+    <td>Smartphone (iOS 14+ / Android 8+) or modern web browser</td>
+  </tr>
+  <tr>
+    <td>Screen</td>
+    <td>375px minimum width (iPhone SE size)</td>
+  </tr>
+  <tr>
+    <td>Memory</td>
+    <td>2GB RAM minimum</td>
+  </tr>
+  <tr>
+    <td>Storage</td>
+    <td>50MB available space (assumption for full app + cache)</td>
+  </tr>
+  <tr>
+    <td>Processor</td>
+    <td>Dual-core 1.2GHz minimum (assumption)</td>
+  </tr>
+</table>
+
+<h3>5.2 Recommended Specifications</h3>
+
+<table>
+  <tr>
+    <th>Component</th>
+    <th>Specification</th>
+  </tr>
+  <tr>
+    <td>Device</td>
+    <td>iPhone 12+ / Android flagship from 2020+</td>
+  </tr>
+  <tr>
+    <td>Screen</td>
+    <td>390px+ width with 60Hz+ refresh rate</td>
+  </tr>
+  <tr>
+    <td>Memory</td>
+    <td>4GB+ RAM</td>
+  </tr>
+  <tr>
+    <td>Storage</td>
+    <td>200MB available space</td>
+  </tr>
+  <tr>
+    <td>Processor</td>
+    <td>Quad-core 2.0GHz+</td>
+  </tr>
+</table>
+
+<h3>5.3 Design Constraints</h3>
+
+<ul>
+  <li>Responsive design optimized for mobile (320px - 428px width)</li>
+  <li>Touch-first interaction paradigm</li>
+  <li>Vertical scrolling priority</li>
+  <li>No landscape mode requirement (assumption)</li>
+</ul>
+
+<div class="page-break"></div>
+
+<h2 id="software">6. Software Dependencies and Frameworks</h2>
+
+<h3>6.1 Core Framework</h3>
+
+<table>
+  <tr>
+    <th>Library</th>
+    <th>Version</th>
+    <th>Purpose</th>
+  </tr>
+  <tr>
+    <td>React</td>
+    <td>v18.3.1</td>
+    <td>UI library</td>
+  </tr>
+  <tr>
+    <td>React Router</td>
+    <td>v7.x</td>
+    <td>Client-side routing, Data mode pattern</td>
+  </tr>
+  <tr>
+    <td>TypeScript</td>
+    <td>v5.x</td>
+    <td>Type safety</td>
+  </tr>
+</table>
+
+<h3>6.2 Build Tools</h3>
+
+<ul>
+  <li><strong>Vite:</strong> v5.x (Development server and bundler)</li>
+  <li><strong>PostCSS:</strong> For CSS processing</li>
+  <li><strong>ESBuild:</strong> Fast JavaScript bundler</li>
+</ul>
+
+<h3>6.3 Styling</h3>
+
+<ul>
+  <li><strong>Tailwind CSS:</strong> v4.0 (Utility-first CSS framework)</li>
+  <li><strong>Custom CSS:</strong> <code>/src/styles/theme.css</code> for design tokens</li>
+</ul>
+
+<h3>6.4 Icon Library</h3>
+
+<ul>
+  <li><strong>Lucide React:</strong> v0.460.0+ (Icon components)</li>
+</ul>
+
+<h3>6.5 State Management</h3>
+
+<ul>
+  <li><strong>React Context API:</strong> Built-in (no external library)</li>
+  <li><strong>React Hooks:</strong> useState, useEffect, useContext, useNavigate</li>
+</ul>
+
+<h3>6.6 Browser Support (Assumption)</h3>
+
+<ul>
+  <li>Chrome 90+</li>
+  <li>Safari 14+</li>
+  <li>Firefox 88+</li>
+  <li>Edge 90+</li>
+  <li>Mobile Safari (iOS 14+)</li>
+  <li>Chrome Mobile (Android 8+)</li>
+</ul>
+
+<h3>6.7 Package Manager</h3>
+
+<ul>
+  <li><strong>pnpm:</strong> v8.x (Fast, disk-efficient package manager)</li>
+</ul>
+
+<div class="page-break"></div>
+
+<h2 id="api">7. API Requirements and Integrations</h2>
+
+<div class="warning-box">
+  <strong>Current State:</strong> No external APIs integrated (frontend-only prototype)
+</div>
+
+<h3>7.1 Authentication APIs (Assumption)</h3>
+
+<h4>Google OAuth 2.0:</h4>
+<ul>
+  <li>Endpoint: <code>https://accounts.google.com/o/oauth2/v2/auth</code></li>
+  <li>Scopes: <code>openid</code>, <code>email</code>, <code>profile</code></li>
+</ul>
+
+<h4>Apple Sign In:</h4>
+<ul>
+  <li>Apple ID authentication services</li>
+  <li>Scopes: <code>name</code>, <code>email</code></li>
+</ul>
+
+<h3>7.2 Calendar Integration APIs (Assumption)</h3>
+
+<h4>Google Calendar API v3:</h4>
+<ul>
+  <li>Read calendar events</li>
+  <li>Create reminders</li>
+  <li>Endpoint: <code>https://www.googleapis.com/calendar/v3/</code></li>
+  <li>Scopes: <code>calendar.readonly</code>, <code>calendar.events</code></li>
+</ul>
+
+<h4>Apple Calendar (CalDAV):</h4>
+<ul>
+  <li>iCloud calendar access</li>
+  <li>Event synchronization</li>
+</ul>
+
+<h3>7.3 Traffic & Location APIs (Assumption)</h3>
+
+<h4>Google Maps Directions API:</h4>
+<ul>
+  <li>Real-time traffic data</li>
+  <li>Travel time estimation</li>
+  <li>Route optimization</li>
+  <li>Endpoint: <code>https://maps.googleapis.com/maps/api/directions/json</code></li>
+  <li>Rate limit: 2,500 requests/day (free tier assumption)</li>
+</ul>
+
+<h4>Geolocation API:</h4>
+<ul>
+  <li>Browser-based location services</li>
+  <li>Used for origin point in traffic calculations</li>
+</ul>
+
+<h3>7.4 AI/ML APIs (Assumption)</h3>
+
+<h4>OpenAI GPT-4 API:</h4>
+<ul>
+  <li>Natural language processing for routine descriptions</li>
+  <li>Intelligent schedule optimization</li>
+  <li>Endpoint: <code>https://api.openai.com/v1/chat/completions</code></li>
+</ul>
+
+<h4>Alternative:</h4>
+<ul>
+  <li>On-device ML using TensorFlow.js for privacy</li>
+</ul>
+
+<h3>7.5 Notification APIs (Assumption)</h3>
+
+<ul>
+  <li>Firebase Cloud Messaging (FCM) for Android</li>
+  <li>Apple Push Notification Service (APNs) for iOS</li>
+  <li>Web Push API for PWA</li>
+</ul>
+
+<h3>7.6 API Rate Limiting Strategy (Assumption)</h3>
+
+<table>
+  <tr>
+    <th>Service</th>
+    <th>Frequency</th>
+  </tr>
+  <tr>
+    <td>Calendar sync</td>
+    <td>Every 15 minutes</td>
+  </tr>
+  <tr>
+    <td>Traffic checks</td>
+    <td>30 minutes before departure</td>
+  </tr>
+  <tr>
+    <td>AI processing</td>
+    <td>On-demand with 5-second debounce</td>
+  </tr>
+  <tr>
+    <td>Caching</td>
+    <td>5-minute cache for traffic data</td>
+  </tr>
+</table>
+
+<div class="page-break"></div>
+
+<h2 id="storage">8. Data Storage and Management Approach</h2>
+
+<h3>8.1 Current Implementation</h3>
+
+<h4>Browser LocalStorage:</h4>
+<ul>
+  <li>Key: <code>routineAdjustment</code></li>
+  <li>Value: <code>'quick-breakfast' | 'skip-breakfast' | 'coffee-shop' | null</code></li>
+  <li>Size: &lt; 1KB</li>
+  <li>Persistence: Until manually cleared</li>
+</ul>
+
+<h4>React Context (In-Memory):</h4>
+<ul>
+  <li>Routine preferences</li>
+  <li>Form state</li>
+  <li>Lost on page refresh</li>
+</ul>
+
+<h3>8.2 Production Architecture (Assumption)</h3>
+
+<h4>Client-Side Storage:</h4>
+
+<p><strong>IndexedDB:</strong></p>
+<ul>
+  <li><strong>Purpose:</strong> Offline-first data storage</li>
+  <li><strong>Data:</strong> User routines, cached calendar events, notification queue</li>
+  <li><strong>Size Limit:</strong> 50MB quota (browser-dependent)</li>
+</ul>
+
+<p><strong>Service Worker Cache:</strong></p>
+<ul>
+  <li>Static assets (JS, CSS, images)</li>
+  <li>API response caching</li>
+  <li>Offline capability</li>
+</ul>
+
+<h4>Server-Side Storage (Assumption):</h4>
+
+<p><strong>Database: PostgreSQL 15+</strong></p>
+
+<pre>
+-- Users table
+CREATE TABLE users (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  email VARCHAR(255) UNIQUE NOT NULL,
+  auth_provider VARCHAR(50), -- 'google', 'apple', 'email'
+  created_at TIMESTAMP DEFAULT NOW(),
+  last_login TIMESTAMP,
+  timezone VARCHAR(50) DEFAULT 'UTC'
+);
+
+-- Routines table
+CREATE TABLE routines (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id UUID REFERENCES users(id) ON DELETE CASCADE,
+  has_breakfast BOOLEAN DEFAULT true,
+  breakfast_duration INTEGER, -- minutes
+  ready_hours INTEGER,
+  ready_minutes INTEGER,
+  morning_routine_text TEXT,
+  created_at TIMESTAMP DEFAULT NOW(),
+  updated_at TIMESTAMP DEFAULT NOW()
+);
+
+-- Calendar events table
+CREATE TABLE calendar_events (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id UUID REFERENCES users(id) ON DELETE CASCADE,
+  external_id VARCHAR(255), -- from Google/Apple calendar
+  title VARCHAR(500),
+  start_time TIMESTAMP NOT NULL,
+  end_time TIMESTAMP,
+  location JSONB,
+  travel_time INTEGER, -- calculated minutes
+  synced_at TIMESTAMP DEFAULT NOW()
+);
+
+-- Notifications table
+CREATE TABLE notifications (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id UUID REFERENCES users(id) ON DELETE CASCADE,
+  event_id UUID REFERENCES calendar_events(id),
+  type VARCHAR(50), -- 'wake_up', 'breakfast', 'leave_home'
+  scheduled_time TIMESTAMP NOT NULL,
+  sent_at TIMESTAMP,
+  status VARCHAR(20) DEFAULT 'pending'
+);
+
+-- Indexes
+CREATE INDEX idx_events_user_time 
+  ON calendar_events(user_id, start_time);
+CREATE INDEX idx_notifications_scheduled 
+  ON notifications(user_id, scheduled_time, status);
+</pre>
+
+<h3>8.3 Data Retention Policy (Assumption)</h3>
+
+<table>
+  <tr>
+    <th>Data Type</th>
+    <th>Retention Period</th>
+  </tr>
+  <tr>
+    <td>Active routine data</td>
+    <td>Indefinite (until user deletion)</td>
+  </tr>
+  <tr>
+    <td>Historical events</td>
+    <td>90 days</td>
+  </tr>
+  <tr>
+    <td>Notification logs</td>
+    <td>30 days</td>
+  </tr>
+  <tr>
+    <td>Audit logs</td>
+    <td>1 year</td>
+  </tr>
+  <tr>
+    <td>Deleted user data</td>
+    <td>Hard delete after 30-day grace period</td>
+  </tr>
+</table>
+
+<h3>8.4 Backup Strategy (Assumption)</h3>
+
+<ul>
+  <li>Daily automated backups</li>
+  <li>30-day backup retention</li>
+  <li>Point-in-time recovery capability</li>
+  <li>Geographically distributed backup storage</li>
+</ul>
+
+<div class="page-break"></div>
+
+<h2 id="network">9. Network Connectivity Needs</h2>
+
+<div class="info-box">
+  <strong>Current State:</strong> Works offline after initial load (no API calls)
+</div>
+
+<h3>9.1 Minimum Connectivity (Assumption)</h3>
+
+<table>
+  <tr>
+    <th>Metric</th>
+    <th>Requirement</th>
+  </tr>
+  <tr>
+    <td>Initial Load</td>
+    <td>2G connection (50 Kbps minimum)</td>
+  </tr>
+  <tr>
+    <td>App Bundle Size</td>
+    <td>~500KB gzipped (assumption)</td>
+  </tr>
+  <tr>
+    <td>First Contentful Paint</td>
+    <td>&lt; 3 seconds on 3G</td>
+  </tr>
+</table>
+
+<h3>9.2 Optimal Connectivity (Assumption)</h3>
+
+<ul>
+  <li><strong>Recommended:</strong> 4G LTE or WiFi</li>
+  <li><strong>Bandwidth:</strong> 1 Mbps minimum for smooth operation</li>
+  <li><strong>Latency:</strong> &lt; 200ms for API calls</li>
+</ul>
+
+<h3>9.3 Offline Capabilities (Assumption)</h3>
+
+<ul>
+  <li><strong>Service Worker:</strong> Cache static assets</li>
+  <li><strong>Offline Mode:</strong> View cached routines and timelines</li>
+  <li><strong>Background Sync:</strong> Queue changes for when online</li>
+  <li><strong>Data Sync:</strong> Bi-directional sync when connectivity restored</li>
+</ul>
+
+<h3>9.4 Network Usage Estimates (Assumption)</h3>
+
+<table>
+  <tr>
+    <th>Activity</th>
+    <th>Data Usage</th>
+  </tr>
+  <tr>
+    <td>Initial app load</td>
+    <td>500KB - 1MB</td>
+  </tr>
+  <tr>
+    <td>Calendar sync (daily)</td>
+    <td>~50KB</td>
+  </tr>
+  <tr>
+    <td>Traffic check</td>
+    <td>~20KB per request</td>
+  </tr>
+  <tr>
+    <td>Push notification</td>
+    <td>~1KB</td>
+  </tr>
+  <tr>
+    <td>Monthly average</td>
+    <td>~10MB per active user</td>
+  </tr>
+</table>
+
+<h3>9.5 Progressive Web App (PWA) Features (Assumption)</h3>
+
+<ul>
+  <li>Installable on home screen</li>
+  <li>Works offline</li>
+  <li>Fast loading with service worker caching</li>
+  <li>Push notifications</li>
+</ul>
+
+<div class="page-break"></div>
+
+<h2 id="power">10. Power Consumption Estimates</h2>
+
+<p><em>Assumptions based on mobile app best practices:</em></p>
+
+<h3>10.1 Idle State</h3>
+
+<table>
+  <tr>
+    <th>Activity</th>
+    <th>Battery Impact</th>
+  </tr>
+  <tr>
+    <td>Background refresh</td>
+    <td>1-2% battery per hour</td>
+  </tr>
+  <tr>
+    <td>Wake lock</td>
+    <td>None (app releases CPU when in background)</td>
+  </tr>
+</table>
+
+<h3>10.2 Active Usage</h3>
+
+<table>
+  <tr>
+    <th>Activity</th>
+    <th>Battery Impact</th>
+  </tr>
+  <tr>
+    <td>Screen-on time</td>
+    <td>3-5% battery per 10 minutes (typical for mobile web)</td>
+  </tr>
+  <tr>
+    <td>Calculation processing</td>
+    <td>Negligible (&lt; 0.1%)</td>
+  </tr>
+</table>
+
+<h3>10.3 Notification Delivery</h3>
+
+<ul>
+  <li><strong>Push notification check:</strong> ~0.5% per 100 notifications</li>
+  <li><strong>Scheduled notifications:</strong> Leverage OS-level scheduling (minimal impact)</li>
+</ul>
+
+<h3>10.4 Optimization Strategies</h3>
+
+<ul>
+  <li><strong>Debouncing:</strong> Limit API calls with debounce/throttle</li>
+  <li><strong>Lazy loading:</strong> Load screens on-demand</li>
+  <li><strong>Request batching:</strong> Combine API calls where possible</li>
+  <li><strong>Background sync:</strong> Use WorkManager/BackgroundTasks API</li>
+  <li><strong>No continuous polling:</strong> Event-driven architecture</li>
+</ul>
+
+<h3>10.5 Battery-Saving Mode (Assumption)</h3>
+
+<ul>
+  <li>Reduce sync frequency (from 15 min to 1 hour)</li>
+  <li>Disable traffic updates</li>
+  <li>Cache-first strategy</li>
+</ul>
+
+<div class="page-break"></div>
+
+<h2 id="environment">11. Physical Environment Constraints</h2>
+
+<h3>11.1 Operating Conditions (Assumption)</h3>
+
+<table>
+  <tr>
+    <th>Parameter</th>
+    <th>Range</th>
+  </tr>
+  <tr>
+    <td>Operating Temperature</td>
+    <td>0°C to 35°C (32°F to 95°F)</td>
+  </tr>
+  <tr>
+    <td>Storage Temperature</td>
+    <td>-20°C to 45°C (-4°F to 113°F)</td>
+  </tr>
+  <tr>
+    <td>Operating Humidity</td>
+    <td>5% to 95% non-condensing</td>
+  </tr>
+  <tr>
+    <td>Storage Humidity</td>
+    <td>5% to 95% non-condensing</td>
+  </tr>
+  <tr>
+    <td>Typical Usage</td>
+    <td>Indoor environments</td>
+  </tr>
+</table>
+
+<h3>11.2 Ambient Light</h3>
+
+<ul>
+  <li>Optimized for indoor/outdoor viewing</li>
+  <li>Light mode default (assumption)</li>
+  <li>Dark mode support recommended for future</li>
+</ul>
+
+<h3>11.3 Accessibility Considerations</h3>
+
+<table>
+  <tr>
+    <th>Feature</th>
+    <th>Specification</th>
+  </tr>
+  <tr>
+    <td>Touch targets</td>
+    <td>Minimum 44x44px (WCAG 2.1 AAA)</td>
+  </tr>
+  <tr>
+    <td>Color contrast</td>
+    <td>WCAG AA compliant (4.5:1 for text)</td>
+  </tr>
+  <tr>
+    <td>Screen reader</td>
+    <td>ARIA labels for all interactive elements</td>
+  </tr>
+  <tr>
+    <td>Font scaling</td>
+    <td>Supports iOS/Android system font sizes</td>
+  </tr>
+  <tr>
+    <td>Motion</td>
+    <td>Respects <code>prefers-reduced-motion</code> setting</td>
+  </tr>
+</table>
+
+<h3>11.4 Network Environment</h3>
+
+<ul>
+  <li>Works in low-connectivity areas (offline mode)</li>
+  <li>Graceful degradation when APIs unavailable</li>
+  <li>No constant connection required</li>
+</ul>
+
+<div class="page-break"></div>
+
+<h2 id="installation">12. Installation Requirements</h2>
+
+<h3>12.1 Current Deployment (Development)</h3>
+
+<pre>
+# Prerequisites
+- Node.js v18+ or v20+
+- pnpm v8+
+
+# Installation steps
+1. Clone repository
+2. Run: pnpm install
+3. Run: pnpm dev
+4. Access: http://localhost:5173
+</pre>
+
+<h3>12.2 Production Deployment (Assumption)</h3>
+
+<h4>Web Hosting:</h4>
+<ul>
+  <li><strong>Platform:</strong> Vercel, Netlify, or AWS Amplify</li>
+  <li><strong>CDN:</strong> CloudFront or Cloudflare</li>
+  <li><strong>SSL/TLS:</strong> Auto-provisioned certificates</li>
+  <li><strong>Domain:</strong> Custom domain (e.g., daytodaycompanion.app)</li>
+</ul>
+
+<h4>Build Process:</h4>
+<pre>
+# Production build
+pnpm build
+
+# Output:
+- /dist folder (~2MB uncompressed)
+- Minified JS/CSS
+- Optimized images
+- Service worker generated
+</pre>
+
+<h3>12.3 Server Requirements (Backend - Assumption)</h3>
+
+<table>
+  <tr>
+    <th>Component</th>
+    <th>Specification</th>
+  </tr>
+  <tr>
+    <td>Runtime</td>
+    <td>Node.js v20 LTS</td>
+  </tr>
+  <tr>
+    <td>Framework</td>
+    <td>Express.js or Fastify</td>
+  </tr>
+  <tr>
+    <td>Process Manager</td>
+    <td>PM2 or Docker container</td>
+  </tr>
+  <tr>
+    <td>Memory</td>
+    <td>512MB minimum per instance</td>
+  </tr>
+  <tr>
+    <td>CPU</td>
+    <td>1 vCPU minimum</td>
+  </tr>
+  <tr>
+    <td>Storage</td>
+    <td>20GB SSD (application + logs)</td>
+  </tr>
+  <tr>
+    <td>Database</td>
+    <td>PostgreSQL 15+ (separate server)</td>
+  </tr>
+</table>
+
+<h3>12.4 Mobile App Distribution (Future - Assumption)</h3>
+
+<h4>iOS:</h4>
+<ul>
+  <li><strong>Apple Developer Account:</strong> Required ($99/year)</li>
+  <li><strong>Xcode:</strong> 14+ for build</li>
+  <li><strong>TestFlight:</strong> Beta distribution</li>
+  <li><strong>App Store:</strong> Production distribution</li>
+  <li><strong>Bundle ID:</strong> com.daytodaycompanion.app</li>
+</ul>
+
+<h4>Android:</h4>
+<ul>
+  <li><strong>Google Play Developer Account:</strong> Required ($25 one-time)</li>
+  <li><strong>Android Studio:</strong> For build</li>
+  <li><strong>Google Play Console:</strong> Beta & production</li>
+  <li><strong>Package Name:</strong> com.daytodaycompanion.app</li>
+</ul>
+
+<h4>Progressive Web App (Recommended Initial Approach):</h4>
+<ul>
+  <li>No app store approval needed</li>
+  <li>Instant updates</li>
+  <li>Cross-platform compatibility</li>
+  <li>Installable via browser</li>
+</ul>
+
+<h3>12.5 Infrastructure as Code (Assumption)</h3>
+
+<pre>
+# Docker Compose example
+services:
+  web:
+    image: node:20-alpine
+    ports: ["3000:3000"]
+    environment:
+      NODE_ENV: production
+  
+  postgres:
+    image: postgres:15
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+    environment:
+      POSTGRES_DB: daytodaycompanion
+  
+  redis:
+    image: redis:7-alpine
+    volumes: ["redisdata:/data"]
+</pre>
+
+<h3>12.6 Monitoring & Logging (Assumption)</h3>
+
+<ul>
+  <li><strong>APM:</strong> New Relic or Datadog</li>
+  <li><strong>Error tracking:</strong> Sentry</li>
+  <li><strong>Analytics:</strong> PostHog (privacy-focused)</li>
+  <li><strong>Logs:</strong> Centralized logging with ELK stack or Grafana Loki</li>
+</ul>
+
+<div class="page-break"></div>
+
+<h2>Summary</h2>
+
+<p>The Day-to-Day Companion application is built as a <strong>modern, mobile-first Single Page Application</strong> using React and TypeScript. It leverages <strong>client-side state management</strong> via Context API and implements an <strong>intelligent backward-calculation algorithm</strong> to ensure users wake up on time based on their personalized morning routines.</p>
+
+<h3>Key Architectural Decisions:</h3>
+
+<ol>
+  <li><strong>Frontend-only prototype</strong> for rapid development and demonstration</li>
+  <li><strong>Context API</strong> for global state management (lightweight, built-in)</li>
+  <li><strong>React Router Data mode</strong> for robust client-side navigation</li>
+  <li><strong>Tailwind CSS v4</strong> for consistent, responsive mobile design</li>
+  <li><strong>Local-first approach</strong> with localStorage for persistence</li>
+</ol>
+
+<h3>Assumed Production Evolution:</h3>
+
+<ul>
+  <li>Integration with real authentication providers (Google, Apple)</li>
+  <li>Calendar API synchronization for automatic event detection</li>
+  <li>Traffic API integration for real-time route calculations</li>
+  <li>Backend database (PostgreSQL) for multi-device sync</li>
+  <li>Push notification system for morning reminders</li>
+  <li>AI-powered routine analysis via OpenAI or on-device ML</li>
+</ul>
+
+<h3>Privacy-First Philosophy:</h3>
+
+<ul>
+  <li>Minimal data collection</li>
+  <li>Local processing where possible</li>
+  <li>End-to-end encryption for sensitive data</li>
+  <li>User data ownership and control</li>
+</ul>
+
+<div class="section-box">
+  <p><strong>Conclusion:</strong> This architecture provides a <strong>scalable foundation</strong> that can evolve from a presentation prototype to a production-ready application with real backend services while maintaining the core user experience and intelligent scheduling algorithms.</p>
+</div>
+
+<hr style="margin: 32px 0; border: none; border-top: 2px solid #e5e7eb;">
+
+<p style="text-align: center; color: #6b7280; font-size: 12px;">
+  <strong>Document Generated:</strong> March 16, 2026<br>
+  <strong>Version:</strong> 1.0<br>
+  <strong>Status:</strong> Draft for Review
+</p>
+
+</body>
+</html>

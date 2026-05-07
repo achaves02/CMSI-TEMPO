@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<style>
+  @page { margin: 1.2in 1in 1.2in 1in; }
+  body {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 12pt;
+    line-height: 1.6;
+    color: #111;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+  h1 {
+    font-size: 20pt;
+    font-weight: bold;
+    color: #1B3A6B;
+    border-bottom: 2px solid #1B3A6B;
+    padding-bottom: 6px;
+    margin-top: 36px;
+  }
+  h2 {
+    font-size: 15pt;
+    font-weight: bold;
+    color: #1B3A6B;
+    margin-top: 28px;
+  }
+  h3 {
+    font-size: 13pt;
+    font-weight: bold;
+    color: #333;
+    margin-top: 20px;
+  }
+  h4 {
+    font-size: 12pt;
+    font-weight: bold;
+    font-style: italic;
+    color: #444;
+  }
+  p { margin: 10px 0; }
+  ul, ol { margin: 10px 0; padding-left: 28px; }
+  li { margin: 4px 0; }
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 16px 0;
+    font-size: 11pt;
+  }
+  th {
+    background-color: #1B3A6B;
+    color: white;
+    padding: 8px 12px;
+    text-align: left;
+    font-weight: bold;
+  }
+  td {
+    padding: 7px 12px;
+    border: 1px solid #ccc;
+  }
+  tr:nth-child(even) td { background-color: #f5f7fa; }
+  code {
+    font-family: 'Courier New', monospace;
+    font-size: 10pt;
+    background-color: #f0f0f0;
+    padding: 2px 5px;
+    border-radius: 3px;
+  }
+  pre {
+    background-color: #f4f4f4;
+    padding: 14px 18px;
+    border-left: 4px solid #1B3A6B;
+    font-size: 10pt;
+    overflow-x: auto;
+    margin: 14px 0;
+  }
+  pre code { background: none; padding: 0; }
+  blockquote {
+    border-left: 4px solid #1B3A6B;
+    margin: 14px 0;
+    padding: 8px 16px;
+    color: #444;
+    background: #f9f9fb;
+    font-style: italic;
+  }
+  hr {
+    border: none;
+    border-top: 1px solid #ccc;
+    margin: 30px 0;
+  }
+  strong { color: #111; }
+  em { color: #333; }
+</style>
+</head>
+<body>
+<h1 id="tempo-day-to-day-companion">TEMPO — Day-to-Day Companion</h1>
+<h2 id="milestone-4-written-report-final-presentation">Milestone 4 Written Report: Final Presentation</h2>
+<h3 id="cmsi-ubiquitous-computing">CMSI — Ubiquitous Computing</h3>
+<h3 id="may-2026">May 2026</h3>
+<hr />
+<h2 id="1-introduction">1. Introduction</h2>
+<p>This report documents the final milestone of TEMPO, a mobile-first scheduling and routine management application developed for the CMSI Ubiquitous Computing course. Milestone 4 represents the culmination of the semester: a complete prototype demonstration, a reflective account of the design and engineering decisions made, and a synthesis of the course's core ideas as they relate to the application.</p>
+<p>TEMPO is built around a single, deceptively simple insight: most people do not struggle to know <em>where</em> they need to be — they struggle to know <em>when they need to start getting ready</em>. Existing calendar apps tell you when an event starts; TEMPO works backwards from that event to tell you when to wake up. It factors in your personal morning routine, real-time traffic data, and natural language activity descriptions to calculate an optimal alarm time automatically.</p>
+<p>This milestone covers four areas:</p>
+<ol>
+<li>A summary of what was built across the semester and the current functional state of the application</li>
+<li>An analysis of feasible improvements and a prioritized development roadmap</li>
+<li>A semester-long learning summary connecting course theory to application design</li>
+<li>A deep dive into the author's favorite course topic: accelerometers and step counting</li>
+</ol>
+<hr />
+<h2 id="2-core-system-overview">2. Core System Overview</h2>
+<h3 id="21-what-was-built">2.1 What Was Built</h3>
+<p>TEMPO was prototyped as a frontend-complete React/TypeScript single-page application. All seven application screens were built and are functional. Navigation between screens is implemented via React Router. The application was originally developed inside Figma Make and exported as a standard Vite project.</p>
+<p><strong>Seven Screens:</strong></p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Screen</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Login/Signup</td>
+<td>Google/Apple OAuth UI + email/password form</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Welcome</td>
+<td>Onboarding introduction to the app</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Routine Setup</td>
+<td>Natural language input for morning activities</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Calendar Events</td>
+<td>Manual event entry with time and location</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Morning Timeline</td>
+<td>Visual vertical timeline of the morning</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Traffic Notification</td>
+<td>Real-time delay alerts</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Morning Reminder</td>
+<td>Wake-up notification screen</td>
+</tr>
+</tbody>
+</table>
+<h3 id="22-the-core-algorithm">2.2 The Core Algorithm</h3>
+<p>The application's most distinctive feature is its backward-planning wake-up calculation. Given a calendar event, TEMPO computes:</p>
+<pre><code>Wake-up time = Event start time
+             − Commute time (with traffic buffer)
+             − Getting-ready time
+             − Breakfast duration
+             − All other morning activities (parsed from routine)
+             − Safety buffer
+</code></pre>
+<p>This is what the course defines as <strong>proactive context-aware behavior</strong>: the system acts on the user's behalf before the user thinks to ask.</p>
+<h3 id="23-ai-powered-routine-parsing">2.3 AI-Powered Routine Parsing</h3>
+<p>The Routine Setup screen accepts natural language input and extracts time durations using pattern matching and keyword recognition:</p>
+<ul>
+<li>"10 minutes to check my phone" → 10 minutes, activity: phone check</li>
+<li>"45 min breakfast" → 45 minutes, activity: breakfast</li>
+<li>"shower for about 20 minutes" → 20 minutes, activity: getting ready</li>
+</ul>
+<p>The parser recognizes time expressions (digits + unit), activity keywords (shower, breakfast, dress, prepare, exercise), and semantic categories that map to morning routine phases.</p>
+<h3 id="24-technology-stack">2.4 Technology Stack</h3>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Technology</th>
+<th>Version</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>UI Framework</td>
+<td>React</td>
+<td>18.3.1</td>
+</tr>
+<tr>
+<td>Language</td>
+<td>TypeScript</td>
+<td>5.x</td>
+</tr>
+<tr>
+<td>Routing</td>
+<td>React Router</td>
+<td>7.13.0</td>
+</tr>
+<tr>
+<td>Styling</td>
+<td>Tailwind CSS</td>
+<td>4.1.12</td>
+</tr>
+<tr>
+<td>Build Tool</td>
+<td>Vite</td>
+<td>6.3.5</td>
+</tr>
+<tr>
+<td>Component Library</td>
+<td>shadcn/ui (Radix UI)</td>
+<td>latest</td>
+</tr>
+<tr>
+<td>Icons</td>
+<td>Lucide React</td>
+<td>latest</td>
+</tr>
+<tr>
+<td>Date Utilities</td>
+<td>date-fns</td>
+<td>latest</td>
+</tr>
+<tr>
+<td>Animations</td>
+<td>Motion (Framer Motion)</td>
+<td>latest</td>
+</tr>
+</tbody>
+</table>
+<h3 id="25-what-is-not-yet-built-backend-layer">2.5 What Is Not Yet Built (Backend Layer)</h3>
+<p>The prototype is frontend-only. The following capabilities are not implemented:</p>
+<table>
+<thead>
+<tr>
+<th>Missing Component</th>
+<th>Impact</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>User authentication</td>
+<td>OAuth UI exists but doesn't connect to any provider</td>
+</tr>
+<tr>
+<td>Database</td>
+<td>Routine data resets on every session</td>
+</tr>
+<tr>
+<td>Google Calendar API</td>
+<td>Events are entered manually by the user</td>
+</tr>
+<tr>
+<td>Traffic API</td>
+<td>Traffic delay shown is hardcoded/static</td>
+</tr>
+<tr>
+<td>Push notifications</td>
+<td>Morning Reminder screen exists but cannot fire in background</td>
+</tr>
+<tr>
+<td>Global state management</td>
+<td>Data does not flow persistently between screens</td>
+</tr>
+</tbody>
+</table>
+<h3 id="26-project-statistics">2.6 Project Statistics</h3>
+<ul>
+<li>React components: 65+ files</li>
+<li>Lines of code: approximately 8,000</li>
+<li>UI components (shadcn/ui): 50+</li>
+<li>Dependencies: 40+ packages</li>
+<li>TypeScript coverage: 100%</li>
+<li>Screens: 7 complete</li>
+</ul>
+<hr />
+<h2 id="3-feasible-improvements-and-development-roadmap">3. Feasible Improvements and Development Roadmap</h2>
+<h3 id="31-tier-1-high-impact-low-effort">3.1 Tier 1 — High Impact, Low Effort</h3>
+<p>These improvements build directly on existing frontend scaffolding and could be completed with minimal new architectural work.</p>
+<p><strong>3.1.1 Supabase Authentication and Database</strong></p>
+<p>All seven UI screens exist. User authentication requires only connecting the existing OAuth buttons (Google, Apple) to a Supabase auth provider. Once auth is in place, routine data and calendar events can be stored in a PostgreSQL database. Supabase provides real-time subscriptions, which would allow the Timeline screen to update automatically when a routine changes.</p>
+<p><em>Estimated effort: 6–8 hours</em></p>
+<p><strong>3.1.2 Navigation State Flow</strong></p>
+<p>Currently each screen is stateless — data entered on the Routine Setup screen is not available on the Timeline screen. A partial React Context implementation already exists (<code>RoutineContext.tsx</code>) but is not connected across all screens. This is a plumbing task, not a design task.</p>
+<p><em>Estimated effort: 3–4 hours</em></p>
+<p><strong>3.1.3 Google Maps Traffic API</strong></p>
+<p>The TrafficNotification screen renders correctly with static data. Replacing static commute times with a live Google Maps Directions API call requires passing a departure address + event location → receiving real-time duration estimates including traffic.</p>
+<p><em>Estimated effort: 4–5 hours</em></p>
+<h3 id="32-tier-2-medium-effort-high-value">3.2 Tier 2 — Medium Effort, High Value</h3>
+<p><strong>3.2.1 Google Calendar API Integration</strong></p>
+<p>Reading events from the user's actual calendar would eliminate manual event entry entirely. Implementation requires Google OAuth scope expansion (beyond basic sign-in), API key configuration, and a data mapping layer to convert Google Calendar event format into TEMPO's internal event model.</p>
+<p><em>Estimated effort: 8–10 hours</em></p>
+<p><strong>3.2.2 Web Push Notifications</strong></p>
+<p>The Morning Reminder screen visually exists. To make it functional, a service worker must be registered in the browser, and a notification scheduler must fire at the computed wake-up time, even if the user's browser is closed. On mobile web, this has significant limitations — native app behavior would require React Native migration.</p>
+<p><em>Estimated effort: 5–8 hours</em></p>
+<h3 id="33-tier-3-future-vision-mobile-migration-required">3.3 Tier 3 — Future Vision (Mobile Migration Required)</h3>
+<p><strong>3.3.1 Apple Watch / HealthKit Integration</strong></p>
+<p>Reading sleep data from HealthKit would allow TEMPO to detect when a user actually woke up, not just when the alarm fired. This is the bridge between explicit (user sets alarm) and implicit (system detects wake state) interaction — a core distinction from Week 6 of the course.</p>
+<p><strong>3.3.2 Accelerometer-Based Wake Detection</strong></p>
+<p>Instead of a fixed alarm time, the system monitors accelerometer variance. Low variance = sleep state. A sharp spike (user sitting up, rolling over, or leaving bed) = waking up. TEMPO would then recalculate the timeline from actual wake time vs. scheduled wake time and quietly adjust the morning schedule. This is Human Activity Recognition applied to TEMPO's core problem.</p>
+<p><em>Both require React Native + Expo + HealthKit bridge</em></p>
+<hr />
+<h2 id="4-semester-learning-summary">4. Semester Learning Summary</h2>
+<h3 id="41-weeks-13-the-foundation-of-ubiquitous-computing">4.1 Weeks 1–3: The Foundation of Ubiquitous Computing</h3>
+<p>The course opened with Mark Weiser's foundational 1991 vision: <em>"The most profound technologies are those that disappear. They weave themselves into the fabric of everyday life until they are indistinguishable from it."</em></p>
+<p>Weiser proposed three scales of ubicomp devices: <strong>tabs</strong> (small, worn — smartphones, smartwatches), <strong>pads</strong> (medium — tablets), and <strong>boards</strong> (large — smart displays, interactive walls). This framing helped establish that ubiquitous computing is not defined by a form factor but by a relationship between technology and human attention.</p>
+<p><strong>Calm Technology (Weiser &amp; Brown, 1996)</strong> introduced the idea that technology should move fluidly between the center and periphery of attention. A good notification does not demand focus — it informs from the edge. TEMPO's design is an attempt to implement this: the morning reminder arrives before the user needs to act, surfaces exactly the information needed (leave time, traffic delay, adjusted timeline), and then fades away.</p>
+<p><strong>Cognitive Load Theory (Sweller, 1988)</strong> grounded the design rationale. Human working memory is severely limited. Manually calculating "I have a 9 AM meeting, traffic is bad, my shower takes 10 minutes, breakfast takes 20 minutes, so I need to wake up at..." is a real cognitive task that most people perform under-resourced, half-awake, and error-prone. TEMPO offloads that computation entirely.</p>
+<h3 id="42-week-4-wearables-in-context-the-ucpm-model">4.2 Week 4: Wearables in Context — The UCPM Model</h3>
+<p>A case study on Super Bowl stadium sensors introduced the idea that sensor data is not the same as context. Accelerometers in Riddell Axiom helmets detect whether a head impact crossed a threshold — but inferring whether that impact was dangerous requires additional context (position, player history, game situation).</p>
+<p>The <strong>User Context Perception Model (UCPM)</strong> formalizes this gap: there is always a distance between what sensors measure (physical signal) and what humans perceive (meaningful situation). A system that detects "high acceleration" does not automatically know whether the user is running to a meeting or exercising. Context inference requires combining multiple signals — a lesson that directly informs TEMPO's future sensor fusion ambitions.</p>
+<h3 id="43-week-5-context-aware-computing">4.3 Week 5: Context-Aware Computing</h3>
+<p>Dey and Abowd's <strong>5 Dimensions of Context</strong> provided a practical vocabulary:</p>
+<ol>
+<li><strong>Time</strong> — what time is it?</li>
+<li><strong>Location</strong> — where is the user?</li>
+<li><strong>Activity</strong> — what is the user doing?</li>
+<li><strong>Individuality</strong> — who is this specific user?</li>
+<li><strong>Relations</strong> — what people or objects are nearby?</li>
+</ol>
+<p>TEMPO currently uses four of five: time (event scheduling), location (traffic routing), activity (morning routine phase tracking), and individuality (each user's personal routine preferences). The fifth dimension — relations — could be added by detecting whether a user is traveling with others or carpooling, which would change the departure time calculation.</p>
+<p>Peer projects from this week demonstrated the breadth of context-aware applications: GEMME (a health-tracking earring), a workout rep counter using Apple Watch IMU data, and a Smart Bus Window using GPS and light sensors for transit AR.</p>
+<h3 id="44-week-6-implicit-interaction">4.4 Week 6: Implicit Interaction</h3>
+<p>A central insight from this week: <strong>implicit interaction</strong> describes <em>"actions not primarily aimed at interacting with a computerized system but nevertheless captured and interpreted by it."</em></p>
+<p>TEMPO's current design is predominantly explicit: the user consciously types their routine into a text field. The future vision is implicit: the system observes the user's phone, watch, and location sensors to learn their routine from behavior — not from what they say, but from what they do. After two weeks of usage, TEMPO should know that the user always takes 18 minutes in the shower on Mondays. It should learn this without being told.</p>
+<p>Context-aware systems also raise <strong>privacy risks</strong> discussed in this week: every implicit interaction produces behavioral data. TEMPO would need explicit privacy controls, local-first data storage options, and transparent explanations of what is being inferred.</p>
+<h3 id="45-weeks-89-sensors-and-data-acquisition">4.5 Weeks 8–9: Sensors and Data Acquisition</h3>
+<p>The technical core of the course: what sensors are, how they work, and how raw sensor output is turned into usable data.</p>
+<p>A <strong>sensor</strong> is a device that receives a physical stimulus and produces an electrical signal that can be amplified and processed. Sensors are classified as:</p>
+<ul>
+<li>Contact vs. Noncontact</li>
+<li>Passive vs. Active</li>
+<li>Absolute vs. Relative</li>
+</ul>
+<p>The <strong>accelerometer</strong> (the course's most detailed case study, and this author's favorite topic — covered in full in Section 5) measures force applied to a mass using capacitive MEMS technology. A <strong>gyroscope</strong> measures angular velocity via the Coriolis effect, with voltage proportional to rotation rate across three axes.</p>
+<p>Modern smartphones contain: accelerometer, gyroscope, magnetometer, proximity sensor, ambient light sensor, GPS, microphone, camera, barometer, and fingerprint sensor. This sensor stack is the foundation on which all ubicomp applications run.</p>
+<p>The key principle of Week 9: <em>sensors don't answer "why?" — they answer "what happened?"</em> Turning raw numbers into meaningful human context requires the pipeline described in the next section.</p>
+<h3 id="46-weeks-1011-human-activity-recognition">4.6 Weeks 10–11: Human Activity Recognition</h3>
+<p>The <strong>Activity Recognition Chain (ARC)</strong> is the standard pipeline for converting raw sensor data into activity labels:</p>
+<ol>
+<li><strong>Signal acquisition</strong> — raw sensor readings at defined sample rate</li>
+<li><strong>Pre-processing</strong> — noise filtering, normalization, outlier removal</li>
+<li><strong>Segmentation</strong> — dividing the continuous stream into fixed-size windows (e.g., 2-second windows with 50% overlap)</li>
+<li><strong>Feature extraction</strong> — computing statistical and frequency-domain features per window</li>
+<li><strong>Classification</strong> — mapping feature vectors to activity labels (walking, running, sitting, etc.)</li>
+</ol>
+<p>Typical HAR datasets cover: walking, stair climbing (up and down), jogging, sitting, standing, and lying. <strong>Generalizability</strong> is the central challenge: systems trained in controlled lab settings often degrade significantly when deployed. The same person walking on a treadmill versus outdoors produces subtly different signals.</p>
+<p><strong>Feature types:</strong><br />
+- <strong>Time domain:</strong> mean, standard deviation, min/max, signal magnitude area<br />
+- <strong>Frequency domain:</strong> dominant frequency, spectral energy per band<br />
+- <strong>Correlation-based:</strong> cross-axis correlation (changes significantly between activity classes)</p>
+<p>The <strong>feature explosion problem</strong> — with 3 axes, multiple sensors, and multiple feature types, feature vectors easily exceed 100 dimensions. Machine learning models (Random Forest, SVM, deep learning) are used to select and weight features, but this selection process itself requires large, representative training datasets.</p>
+<h3 id="47-week-12-wearables-historical-and-contemporary">4.7 Week 12: Wearables — Historical and Contemporary</h3>
+<p><strong>Definition:</strong> wearables are electronic devices worn on the body that augment perception, enhance physical capability, or mediate interaction with digital systems.</p>
+<p>The first wearable computer, built by Thorp and Shannon in the early 1960s, was a cigarette-pack-sized device worn in a shoe — designed to predict roulette wheel outcomes. The first wearable was built for gambling.</p>
+<p>Contemporary wearables have matured into full ubicomp systems. The <strong>Oura Ring</strong> (covered in Week 15) exemplifies this: it combines a <strong>PPG sensor</strong> (photoplethysmography — measures blood volume changes for heart rate and HRV), a <strong>3-axis accelerometer</strong> (activity recognition, sleep/wake classification, motion artifact filtering), and <strong>NTC temperature sensors</strong> (dual sensors for skin temperature gradient estimation). From these inputs, it infers latent variables: sleep stage, recovery score, readiness, and stress — all without any user input.</p>
+<h3 id="48-week-13-real-world-deployment-failures">4.8 Week 13: Real-World Deployment Failures</h3>
+<p><strong>Davies and Gellersen's</strong> key contribution: context-sensing systems consistently work in lab settings and fail in deployment. The mismatch between controlled development environments and the real-world distribution of human behavior is enormous and systematically underestimated.</p>
+<p>Applied directly to TEMPO:</p>
+<blockquote>
+<p><em>A system like TEMPO — which infers what a user needs in the morning based on calendar events, traffic conditions, and routine preferences — could easily fail in deployment. The system assumes it has accurate, real-time data: that the calendar is up to date, that the traffic estimate is reliable, and that the user actually follows their stated routine. In practice, a last-minute meeting change might not sync in time. Traffic data might have a 10-minute lag. The user might have already left before the reminder fires.</em></p>
+</blockquote>
+<p>This analysis motivates two critical design additions in TEMPO's future work: <strong>confidence scoring</strong> (surfacing to the user when a recommendation is based on uncertain or stale data) and <strong>graceful degradation</strong> (falling back to manual override instead of failing silently).</p>
+<h3 id="49-week-14-user-interface-in-ubiquitous-computing">4.9 Week 14: User Interface in Ubiquitous Computing</h3>
+<p>UbiComp interfaces go beyond screens. They can be embedded in the environment, worn on the body, or projected onto arbitrary surfaces.</p>
+<p><strong>UbiTouch</strong> — a thermal imaging system that detects touch on any surface with approximately 60ms latency. Demonstrates that touch interfaces are not inherently tied to glass screens.</p>
+<p><strong>Heads-Up Computing</strong> — AR glasses paired with a ring mouse, designed around the ACT-R cognitive model and perceptual load theory. The interface adapts based on what the user is cognitively engaged with, reducing visual competition during high-load tasks.</p>
+<p><strong>The adaptive interface problem:</strong> users memorize menu locations. Dynamic interfaces that hide or rearrange elements based on context break established mental models. If users cannot predict where controls will be, they lose confidence in the system. Applied to TEMPO: the morning timeline must be predictable in its structure, even as its <em>content</em> adapts to changing conditions.</p>
+<h3 id="410-week-15-the-future-is-embedded">4.10 Week 15: The Future Is Embedded</h3>
+<p>The Oura Ring represents the current state of the art in passive, embedded ubicomp: noisy physiological and motion signals in, clean latent variable estimates out. The ring does what TEMPO's long-term vision aspires to do — passively monitor context and proactively surface relevant information at exactly the right moment, without requiring conscious user input.</p>
+<p>The complete pipeline is:<br />
+<em>Sense → Pre-process → Infer → Present</em></p>
+<p>This is ubiquitous computing as Weiser envisioned it in 1991: technology that disappears, not because it stops existing, but because it becomes so seamlessly integrated into daily life that it requires no deliberate attention.</p>
+<hr />
+<h2 id="5-favorite-topic-accelerometers-and-step-counting">5. Favorite Topic: Accelerometers and Step Counting</h2>
+<h3 id="51-why-this-topic">5.1 Why This Topic</h3>
+<p>Accelerometers underpin nearly every wearable application discussed in this course: step counting, fall detection, sleep staging, activity recognition, wake-up detection. Understanding how a sub-millimeter mechanical structure translates physical movement into a countable digital signal is the foundation for understanding all of it.</p>
+<h3 id="52-how-an-accelerometer-works">5.2 How an Accelerometer Works</h3>
+<p>A <strong>capacitive MEMS accelerometer</strong> (Micro-Electro-Mechanical System) is a microscopic mechanical structure fabricated on a silicon chip.</p>
+<p><strong>Physical mechanism:</strong><br />
+1. A tiny proof mass is suspended between fixed capacitor plates by microscopic spring-like structures<br />
+2. When the device accelerates, Newton's second law (F = ma) causes the mass to deflect relative to the fixed plates<br />
+3. Deflection changes the gap between the moving mass and the fixed plates<br />
+4. Gap change → capacitance change (capacitance is inversely proportional to plate separation)<br />
+5. Capacitance change → voltage variation, measurable by the chip's electronics<br />
+6. Voltage magnitude is proportional to acceleration</p>
+<p>This is repeated independently across three axes (X, Y, Z), giving a 3D acceleration vector at each sample. At rest on a flat surface, the Z axis reads approximately 9.8 m/s² — gravity.</p>
+<h3 id="53-the-step-counting-algorithm">5.3 The Step Counting Algorithm</h3>
+<p>When a person walks, each footstrike produces a characteristic acceleration spike. The body moves up and down with each step, and the accelerometer captures this as a rhythmic wave.</p>
+<p><strong>Signal characteristics:</strong><br />
+- At rest: near-constant values (dominated by gravitational component)<br />
+- Walking: rhythmic oscillations, typical frequency 1–2 Hz<br />
+- Running: higher amplitude, higher frequency (2–3 Hz)<br />
+- Driving: low, irregular low-frequency oscillations</p>
+<p><strong>Step counting pipeline:</strong></p>
+<p><strong>Step 1 — Data collection</strong><br />
+Sample the accelerometer at 50–100 Hz (50–100 readings per second). Higher rates capture more detail; 50 Hz is sufficient for step counting since walking produces signals well below 10 Hz.</p>
+<p><strong>Step 2 — Signal magnitude computation</strong><br />
+Combine X, Y, Z into a single orientation-independent magnitude:</p>
+<pre><code>SMA = sqrt(x² + y² + z²)
+</code></pre>
+<p>Signal Magnitude Area eliminates the need to know how the device is oriented. Whether the phone is in a pocket, bag, or held upright, the magnitude of the total acceleration vector is consistent across footstrikes.</p>
+<p><strong>Step 3 — Noise filtering</strong><br />
+Apply a low-pass filter (cutoff: ~3 Hz) to remove high-frequency noise (phone vibrations, electrical noise) and preserve only the walking signal band. This is typically implemented as a moving average or Butterworth filter.</p>
+<p><strong>Step 4 — Threshold setting</strong><br />
+Determine a baseline noise floor and set a threshold value above it. Steps produce peaks; non-step motion (minor adjustments, jitter) stays below the threshold.</p>
+<p><strong>Step 5 — Peak detection</strong><br />
+Count peaks in the filtered signal that:<br />
+- Exceed the threshold<br />
+- Are separated by at least 300ms (maximum physiologically plausible step rate: ~3.3 steps/second)</p>
+<p>Each qualifying peak = one step.</p>
+<h3 id="54-why-device-placement-matters">5.4 Why Device Placement Matters</h3>
+<table>
+<thead>
+<tr>
+<th>Placement</th>
+<th>Challenge</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Trouser pocket</td>
+<td>Orientation varies; SMA approach is required, not per-axis analysis</td>
+</tr>
+<tr>
+<td>Wrist (Apple Watch)</td>
+<td>Arm swing contaminates signal; wrist motion ≠ foot motion</td>
+</tr>
+<tr>
+<td>Ankle</td>
+<td>Most direct signal; used in medical research applications</td>
+</tr>
+<tr>
+<td>Chest</td>
+<td>Good correlation with breathing and heart rate; useful for multi-signal fusion</td>
+</tr>
+<tr>
+<td>Bag</td>
+<td>Device rotates freely; signal quality is lower; more false positives</td>
+</tr>
+</tbody>
+</table>
+<p>The wrist placement used by Apple Watch is the most commercially dominant but technically challenging. Arm swing patterns are correlated with, but not identical to, footstrike patterns, and vary significantly between individuals.</p>
+<h3 id="55-how-apple-watch-does-it-better-sensor-fusion">5.5 How Apple Watch Does It Better: Sensor Fusion</h3>
+<p>Apple Watch does not rely on a single sensor or a simple threshold algorithm. It uses <strong>sensor fusion</strong> — combining multiple sensors to produce more reliable estimates:</p>
+<table>
+<thead>
+<tr>
+<th>Sensor</th>
+<th>Contribution</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Accelerometer</td>
+<td>Step rhythm detection; basic peak counting</td>
+</tr>
+<tr>
+<td>Gyroscope</td>
+<td>Arm swing pattern; distinguishes walking from phone tapping or hand gestures</td>
+</tr>
+<tr>
+<td>Barometer</td>
+<td>Elevation change detection; differentiates stair climbing from flat walking</td>
+</tr>
+<tr>
+<td>ML model</td>
+<td>Trained on millions of labeled users; corrects for individual gait variation</td>
+</tr>
+</tbody>
+</table>
+<p>This is the Activity Recognition Chain applied at production scale. The output is not just a step count — it is a classified activity (walking, running, stair climbing, cycling) with an associated calorie estimate and a confidence score.</p>
+<h3 id="56-common-failure-modes">5.6 Common Failure Modes</h3>
+<ul>
+<li><strong>Car vibration</strong> → low-frequency oscillation can superficially resemble a slow step cadence; filtered by requiring consistent periodicity over multiple cycles</li>
+<li><strong>Phone in a bag</strong> → jostling against other objects; mitigated by requiring rhythmic regularity (random jostling is not periodic)</li>
+<li><strong>Very slow walking</strong> → peaks are close to threshold; threshold must be adaptive, not fixed</li>
+<li><strong>Different users</strong> → a 6'4" person's gait and a 5'2" person's gait have different natural frequencies; personalization improves accuracy</li>
+</ul>
+<p>Apple Watch uses <strong>pedestrian dead reckoning</strong> — combining GPS position with step count and stride length estimation — to produce a more accurate distance-traveled estimate than GPS alone in areas with poor satellite visibility (indoor environments, dense urban canyons).</p>
+<h3 id="57-connection-to-tempos-future">5.7 Connection to TEMPO's Future</h3>
+<p>The most compelling future feature for TEMPO is accelerometer-based wake detection. The signal during sleep is low-variance and nearly flat. The transition from sleep to wakefulness produces a characteristic spike — the user sitting up, rolling out of bed, or standing. A classifier trained to detect this transition could trigger TEMPO's morning timeline from actual wake time rather than scheduled alarm time, enabling real-time re-optimization if the user woke early or late.</p>
+<p>This is exactly what the Apple Watch uses to detect sleep/wake transitions for its sleep staging algorithm — the same algorithm that powers the Oura Ring's readiness score.</p>
+<hr />
+<h2 id="6-tempo-and-ubiquitous-computing-connections">6. TEMPO and Ubiquitous Computing: Connections</h2>
+<p>The following table maps course concepts to TEMPO's current design and future vision:</p>
+<table>
+<thead>
+<tr>
+<th>Course Concept</th>
+<th>Source</th>
+<th>TEMPO Connection</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Calm Technology</td>
+<td>Weiser &amp; Brown, 1996</td>
+<td>Morning reminders arrive before action is needed; TEMPO recedes to background after setup</td>
+</tr>
+<tr>
+<td>Cognitive Load Theory</td>
+<td>Sweller, 1988</td>
+<td>Wake-up calculation is offloaded to the system; users are not asked to do mental arithmetic</td>
+</tr>
+<tr>
+<td>5 Dimensions of Context</td>
+<td>Dey &amp; Abowd</td>
+<td>TEMPO uses time, location (traffic), activity (morning phase), and individuality (personal routine)</td>
+</tr>
+<tr>
+<td>UCPM — Sensor–Perception Gap</td>
+<td>Week 4</td>
+<td>Current gap: TEMPO cannot tell whether the user actually woke up at the planned time</td>
+</tr>
+<tr>
+<td>Implicit Interaction</td>
+<td>Week 6</td>
+<td>Current state is explicit; future vision is implicit (accelerometer detects waking, routine adapts)</td>
+</tr>
+<tr>
+<td>Sensor Fusion</td>
+<td>Weeks 8–9</td>
+<td>Future: Apple Watch accelerometer + GPS + calendar data produces smarter wake predictions</td>
+</tr>
+<tr>
+<td>HAR / Step Counting</td>
+<td>Weeks 10–11</td>
+<td>Future: detect commute mode (walking vs. driving vs. transit) to adjust departure time estimates</td>
+</tr>
+<tr>
+<td>Real-World Deployment Failures</td>
+<td>Davies &amp; Gellersen</td>
+<td>TEMPO assumes perfect data; needs confidence scoring and graceful degradation</td>
+</tr>
+<tr>
+<td>Context-Adaptive UI</td>
+<td>Week 14</td>
+<td>Timeline adapts to traffic changes; notification urgency scales with available time buffer</td>
+</tr>
+<tr>
+<td>Proactive Context-Aware Systems</td>
+<td>Week 5</td>
+<td>TEMPO's core purpose: anticipate user needs and act before the user asks</td>
+</tr>
+<tr>
+<td>Wearables as Full Systems</td>
+<td>Week 15 / Oura Ring</td>
+<td>TEMPO aspires to the same pipeline: passive sensing → latent variable inference → proactive output</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="7-conclusion">7. Conclusion</h2>
+<p>TEMPO began as a frontend prototype with a clear purpose: eliminate the cognitive overhead of planning a morning. Over the course of this semester, the class has provided a theoretical vocabulary that explains precisely why such a system is worth building and what it would need to do it well.</p>
+<p>Weiser's calm technology describes the goal: information that arrives at exactly the right time, from the periphery of attention, without demanding focus. Sweller's cognitive load theory describes the problem being solved: the morning routine is a genuine cognitive task that benefits from delegation to a system. Dey and Abowd's context dimensions describe what the system needs to know: time, location, activity, and individual preference. Davies and Gellersen's deployment failure research describes what will break it: untested assumptions about data quality and user behavior.</p>
+<p>The favorite topic — accelerometers and step counting — represents not just an interesting piece of hardware, but the direct path from the current prototype to the future vision. A step counter is, at its core, a system that detects a human activity from raw sensor noise and produces a clean, useful output. That is exactly what TEMPO needs to do: detect waking, detect movement, detect departure, and adapt the morning timeline accordingly.</p>
+<p>The prototype is incomplete. The backend is missing. The sensors are not yet integrated. But the design rationale is sound, the course has provided the intellectual framework to understand what "complete" would look like, and the seven screens that exist today are a working demonstration of the user experience that completion would produce.</p>
+<h3 id="the-morning-tempo-saved-her">"The Morning TEMPO Saved Her"</h3>
+<p><em>A short story illustrating the system in use.</em></p>
+<hr />
+<p>6:45 AM. Sofia's bedroom. It's still dark.</p>
+<p>Her phone buzzes — not a harsh alarm, just a soft nudge from TEMPO.</p>
+<p><em>"Good morning, Sofia. Your 9:00 AM meeting at campus is in 2h 15min. There's a 23-minute traffic delay on your usual route. TEMPO has adjusted your wake-up time. Your morning timeline starts now."</em></p>
+<p>Her screen shows a vertical timeline:</p>
+<ul>
+<li>6:45 — Wake up</li>
+<li>6:55 — Shower (10 min)</li>
+<li>7:05 — Coffee + check phone (15 min)</li>
+<li>7:20 — Breakfast (20 min)</li>
+<li>7:40 — Get dressed (15 min)</li>
+<li>7:55 — Leave for campus</li>
+<li>8:58 — Arrive (2 min buffer)</li>
+</ul>
+<p>Sofia did not calculate any of this. She told TEMPO her routine once, in plain English: <em>"I usually shower for 10 minutes, spend about 15 minutes with coffee and checking my phone, eat breakfast for 20 minutes, and take about 15 minutes to get ready."</em> TEMPO parsed it, stored it, and used it.</p>
+<p>7:10 AM. Kitchen.</p>
+<p>Her phone lights up — no sound, just a gentle notification.</p>
+<p><em>"Traffic update: delay now 31 minutes. Consider leaving 8 minutes earlier. New departure: 7:47 AM."</em></p>
+<p>The timeline quietly shifts. Sofia takes one more sip and finishes her coffee a little faster. She is not stressed — the system is watching the road so she does not have to.</p>
+<p>8:57 AM. Campus parking lot.</p>
+<p>Sofia walks into her 9:00 AM meeting with 3 minutes to spare.</p>
+<p>She did not think about traffic. She did not calculate her wake-up time. She did not mentally juggle commute time and routine duration and buffer windows at 6:45 in the morning.</p>
+<p>She just followed a gentle timeline built for her, by her, before she was fully awake.</p>
+<p><em>That is TEMPO. That is ubiquitous computing. That is what we built — and what we are building toward.</em></p>
+<hr />
+<h2 id="8-references">8. References</h2>
+<p>Dey, A. K., &amp; Abowd, G. D. (1999). <em>Towards a better understanding of context and context-awareness</em>. In Proceedings of the Workshop on the What, Who, Where, When, and How of Context-Awareness (CHI 2000). Atlanta, GA.</p>
+<p>Davies, N., &amp; Gellersen, H. (2002). Beyond prototypes: Challenges and opportunities for context-aware computing. <em>IEEE Pervasive Computing</em>, 1(1), 9–12.</p>
+<p>Sweller, J. (1988). Cognitive load during problem solving: Effects on learning. <em>Cognitive Science</em>, 12(2), 257–285.</p>
+<p>Weiser, M. (1991). The computer for the 21st century. <em>Scientific American</em>, 265(3), 94–104.</p>
+<p>Weiser, M., &amp; Brown, J. S. (1996). Designing calm technology. <em>PowerGrid Journal</em>, 1(1).</p>
+<hr />
+<h2 id="appendix-a-application-screen-reference">Appendix A: Application Screen Reference</h2>
+<table>
+<thead>
+<tr>
+<th>Screen</th>
+<th>Route</th>
+<th>Key Component File</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Login</td>
+<td><code>/</code></td>
+<td><code>src/app/components/Login.tsx</code></td>
+</tr>
+<tr>
+<td>Welcome</td>
+<td><code>/welcome</code></td>
+<td><code>src/app/components/WelcomeScreen.tsx</code></td>
+</tr>
+<tr>
+<td>Routine Setup</td>
+<td><code>/routine-setup</code></td>
+<td><code>src/app/components/RoutineSetup.tsx</code></td>
+</tr>
+<tr>
+<td>Calendar Events</td>
+<td><code>/calendar</code></td>
+<td><code>src/app/components/CalendarEvent.tsx</code></td>
+</tr>
+<tr>
+<td>Morning Timeline</td>
+<td><code>/timeline</code></td>
+<td><code>src/app/components/MorningTimeline.tsx</code></td>
+</tr>
+<tr>
+<td>Traffic Notification</td>
+<td><code>/traffic-notification</code></td>
+<td><code>src/app/components/TrafficNotification.tsx</code></td>
+</tr>
+<tr>
+<td>Morning Reminder</td>
+<td><code>/morning-reminder</code></td>
+<td><code>src/app/components/MorningReminder.tsx</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="appendix-b-development-roadmap-summary">Appendix B: Development Roadmap Summary</h2>
+<table>
+<thead>
+<tr>
+<th>Priority</th>
+<th>Task</th>
+<th>Estimated Effort</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>High</td>
+<td>Supabase auth + database</td>
+<td>6–8 hours</td>
+</tr>
+<tr>
+<td>High</td>
+<td>Navigation state flow (RoutineContext)</td>
+<td>3–4 hours</td>
+</tr>
+<tr>
+<td>High</td>
+<td>Google Maps Traffic API</td>
+<td>4–5 hours</td>
+</tr>
+<tr>
+<td>Medium</td>
+<td>Google Calendar API integration</td>
+<td>8–10 hours</td>
+</tr>
+<tr>
+<td>Medium</td>
+<td>Web push notifications</td>
+<td>5–8 hours</td>
+</tr>
+<tr>
+<td>Future</td>
+<td>React Native migration</td>
+<td>12–16 hours</td>
+</tr>
+<tr>
+<td>Future</td>
+<td>Apple Watch / HealthKit integration</td>
+<td>TBD</td>
+</tr>
+<tr>
+<td>Future</td>
+<td>Accelerometer-based wake detection</td>
+<td>TBD</td>
+</tr>
+</tbody>
+</table>
+<p><em>Total estimated backend completion (Tier 1 + 2): 26–35 hours</em></p>
+<hr />
+<p><em>TEMPO — Day-to-Day Companion</em><br />
+<em>CMSI Ubiquitous Computing — Milestone 4</em><br />
+<em>May 2026</em></p>
+</body>
+</html>
